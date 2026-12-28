@@ -13,6 +13,18 @@
 
 package mysql
 
+import "strconv"
+
+// LONG BLOB and JSON have a maximum length of 2^32-1. Use the existing
+// unspecified length sentinel when that value cannot fit in an int.
+func defaultLongFieldLength() int {
+	if strconv.IntSize == 32 {
+		return -1
+	}
+	length := int64(4294967295)
+	return int(length)
+}
+
 type lengthAndDecimal struct {
 	length  int
 	decimal int
@@ -41,8 +53,8 @@ var defaultLengthAndDecimal = map[byte]lengthAndDecimal{
 	TypeTinyBlob:   {255, 0},
 	TypeBlob:       {65535, 0},
 	TypeMediumBlob: {16777215, 0},
-	TypeLongBlob:   {4294967295, 0},
-	TypeJSON:       {4294967295, 0},
+	TypeLongBlob:   {defaultLongFieldLength(), 0},
+	TypeJSON:       {defaultLongFieldLength(), 0},
 	TypeNull:       {0, 0},
 	TypeSet:        {-1, 0},
 	TypeEnum:       {-1, 0},
